@@ -4,7 +4,7 @@ on:
   pull_request:
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,3 +22,10 @@ jobs:
         with:
           name: ShareD-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publicar APK en Releases
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk ShareD.apk
+          gh release create "v1.0-${{ github.run_number }}" ShareD.apk --target "$GITHUB_SHA" --title "ShareD 1.0 (${{ github.run_number }})" --notes "APK de prueba (debug)." --latest

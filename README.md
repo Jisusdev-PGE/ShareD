@@ -3,7 +3,7 @@
 Comparte la pantalla de un Android a otro por Wi-Fi, sin servidores. Android 8 o superior.
 
 ## Obtener el APK
-En GitHub: pestaña **Actions** → última ejecución de **APK** → descargar **ShareD-apk**.
+En GitHub: **Releases** → la más reciente → **ShareD.apk**.
 
 ## Uso
 1. Conecta los dos celulares a la misma red Wi-Fi (o al hotspot de uno).
