@@ -28,4 +28,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk ShareD.apk
-          gh release create "v1.0-${{ github.run_number }}" ShareD.apk --target "$GITHUB_SHA" --title "ShareD 1.0 (${{ github.run_number }})" --notes "APK de prueba (debug)." --latest
+          gh release create "v1.1-${{ github.run_number }}" ShareD.apk --target "$GITHUB_SHA" --title "ShareD 1.1 (${{ github.run_number }})" --notes "APK de prueba (debug)." --latest

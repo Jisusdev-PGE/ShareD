@@ -4,6 +4,8 @@ import android.app.Activity;
 import android.graphics.Color;
 import android.media.MediaCodec;
 import android.media.MediaFormat;
+import android.net.wifi.WifiManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.Surface;
@@ -13,10 +15,12 @@ import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.IOException;
+import java.net.DatagramSocket;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
@@ -41,6 +45,8 @@ public class ReceiverActivity extends Activity implements SurfaceHolder.Callback
         ServerSocket server;
         volatile Socket client;
         Thread thread;
+        DatagramSocket discovery;
+        WifiManager.MulticastLock lock;
     }
 
     @Override
@@ -68,6 +74,22 @@ public class ReceiverActivity extends Activity implements SurfaceHolder.Callback
         Surface surface = holder.getSurface();
         s.thread = new Thread(() -> listen(s, surface), "shared-receive");
         s.thread.start();
+        announce(s);
+    }
+
+    /** Deja que el emisor encuentre esta pantalla con "Buscar". */
+    private void announce(Session s) {
+        s.lock = getApplicationContext().getSystemService(WifiManager.class)
+                .createMulticastLock("shared");
+        s.lock.acquire();
+        try {
+            DatagramSocket socket = new DatagramSocket(Discovery.PORT);
+            s.discovery = socket;
+            new Thread(() -> Discovery.answer(socket, Build.MANUFACTURER + " " + Build.MODEL),
+                    "shared-announce").start();
+        } catch (IOException e) {
+            Toast.makeText(this, "No aparecerás en la búsqueda; usa la IP", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
@@ -82,6 +104,8 @@ public class ReceiverActivity extends Activity implements SurfaceHolder.Callback
             close(s.server);
         }
         close(s.client);
+        close(s.discovery);
+        if (s.lock != null && s.lock.isHeld()) s.lock.release();
         try {
             s.thread.join(1500);
         } catch (InterruptedException ignored) {

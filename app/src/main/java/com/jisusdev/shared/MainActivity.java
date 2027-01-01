@@ -19,12 +19,17 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.io.IOException;
+import java.util.Collections;
+import java.util.Map;
+
 public class MainActivity extends Activity {
     private static final int REQUEST_CAPTURE = 1;
 
     private EditText ip;
     private EditText pin;
     private Spinner quality;
+    private LinearLayout screens;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -41,6 +46,10 @@ public class MainActivity extends Activity {
         button(root, "Recibir", v -> startActivity(new Intent(this, ReceiverActivity.class)));
 
         text(root, "\nCompartir mi pantalla", 20);
+        button(root, "Buscar pantallas cercanas", this::search);
+        screens = new LinearLayout(this);
+        screens.setOrientation(LinearLayout.VERTICAL);
+        root.addView(screens);
         SharedPreferences prefs = getPreferences(MODE_PRIVATE);
         ip = field(root, "IP del receptor (ej. 192.168.1.20)", InputType.TYPE_CLASS_PHONE);
         ip.setText(prefs.getString("ip", ""));
@@ -62,6 +71,36 @@ public class MainActivity extends Activity {
                 != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 0);
         }
+    }
+
+    private void search(View button) {
+        button.setEnabled(false);
+        screens.removeAllViews();
+        text(screens, "Buscando…", 14);
+        new Thread(() -> {
+            Map<String, String> found;
+            try {
+                found = Discovery.search(Discovery.broadcastAddresses(), 3000);
+            } catch (IOException e) {
+                found = Collections.emptyMap();
+            }
+            Map<String, String> result = found;
+            runOnUiThread(() -> {
+                button.setEnabled(true);
+                screens.removeAllViews();
+                if (result.isEmpty()) {
+                    text(screens, "No se encontró ninguna. Abre Recibir en el otro celular, "
+                            + "en la misma Wi-Fi, o escribe su IP.", 14);
+                }
+                for (Map.Entry<String, String> screen : result.entrySet()) {
+                    button(screens, screen.getValue() + "  (" + screen.getKey() + ")", v -> {
+                        ip.setText(screen.getKey());
+                        pin.setText("");
+                        pin.requestFocus();
+                    });
+                }
+            });
+        }, "shared-search").start();
     }
 
     private void requestCapture() {

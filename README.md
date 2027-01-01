@@ -8,7 +8,7 @@ En GitHub: **Releases** → la más reciente → **ShareD.apk**.
 ## Uso
 1. Conecta los dos celulares a la misma red Wi-Fi (o al hotspot de uno).
 2. En el que va a ver: **Recibir**. Aparecen la IP y el PIN.
-3. En el que comparte: escribe IP y PIN, elige calidad y pulsa **Transmitir**.
+3. En el que comparte: pulsa **Buscar pantallas cercanas** y toca la tuya (o escribe la IP), pon el PIN, elige calidad y pulsa **Transmitir**.
 
 ## Límites
 - Solo video, sin audio ni control remoto.

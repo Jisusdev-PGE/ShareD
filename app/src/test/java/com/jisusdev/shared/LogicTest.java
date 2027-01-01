@@ -45,6 +45,16 @@ public class LogicTest {
     }
 
     @Test
+    public void discoveryFindsReceiver() throws Exception {
+        try (java.net.DatagramSocket socket = new java.net.DatagramSocket(Discovery.PORT)) {
+            new Thread(() -> Discovery.answer(socket, "Moto")).start();
+            java.util.Map<String, String> found = Discovery.search(
+                    java.util.Collections.singletonList(java.net.InetAddress.getByName("127.0.0.1")), 1000);
+            assertEquals("Moto", found.get("127.0.0.1"));
+        }
+    }
+
+    @Test
     public void sizeKeepsProportion() {
         assertArrayEquals(new int[] { 384, 848 }, VideoSize.fit(1080, 2400, 854));
     }
